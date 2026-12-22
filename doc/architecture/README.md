@@ -58,8 +58,8 @@ source of truth.
 Several packages include `st_stream` headers without linking it directly
 (`dataSubselector`, `fitsGen`, `SolarSystemTools`, `pyLikelihood`,
 `st_facilities`). They get the library transitively, for example through
-`st_app`, `irfLoader` or `Likelihood`. This works because `st_stream` is a
-static library that sits low in every link line.
+`st_app`, `irfLoader` or `Likelihood`. This works because CMake
+passes `st_stream` on from those targets to the programs that link them.
 
 ## Key abstractions
 
@@ -211,9 +211,11 @@ None.
 
 ## Build and test
 
-- **CMake target:** `st_stream` is a **STATIC** library built from
+- **CMake target:** `st_stream` is a **SHARED** library built from
   `src/st_stream.cxx`, `src/Stream.cxx` and `src/StreamFormatter.cxx`. It
-  has no link dependencies.
+  has no link dependencies. It must stay shared: as a static library it is
+  copied into `libirfLoader`, `libpyExposure` and some programs, and on
+  Linux the global streams are then destroyed twice at exit.
 - **Install:**
   - headers go to `include/st_stream`
   - `data/` (only `outref/test_st_stream-out`) goes to
